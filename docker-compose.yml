@@ -1,0 +1,26 @@
+# API + SQL Server Express en tu computadora: docker compose up
+# Las claves salen del archivo .env (copia .env.example); no lo subas a GitHub.
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Express
+      MSSQL_SA_PASSWORD: ${SA_CLAVE:?Define SA_CLAVE en el archivo .env}
+    ports:
+      - "1433:1433"
+
+  api:
+    build: .
+    depends_on:
+      - sqlserver
+    # SQL Server tarda unos segundos en aceptar conexiones; la API se reinicia hasta lograrlo.
+    restart: on-failure
+    environment:
+      DB_URL: "jdbc:sqlserver://sqlserver:1433;databaseName=master;encrypt=true;trustServerCertificate=true"
+      DB_USUARIO: sa
+      DB_CLAVE: ${SA_CLAVE}
+      API_LLAVE: ${API_LLAVE:-}
+      DEMO: "true"
+    ports:
+      - "8080:8080"
